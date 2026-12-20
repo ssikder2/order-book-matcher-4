@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tickbook · a price-time priority order book</title>
+  <meta name="description" content="A browser-based limit order book that matches buy and sell orders by price-time priority.">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">TB</span>
+      <div>
+        <h1>Tickbook</h1>
+        <p class="tagline">A limit order book that matches by price-time priority. Inspired by problems in exchange trading.</p>
+      </div>
+    </div>
+    <span class="ticker">ACME · made-up sample data</span>
+  </header>
+
+  <section class="stats" aria-label="Market summary">
+    <div class="stat"><span class="stat-label">Best bid</span><span id="stat-bid" class="stat-value bid-text">–</span></div>
+    <div class="stat"><span class="stat-label">Best ask</span><span id="stat-ask" class="stat-value ask-text">–</span></div>
+    <div class="stat"><span class="stat-label">Spread</span><span id="stat-spread" class="stat-value">–</span></div>
+    <div class="stat"><span class="stat-label">Last trade</span><span id="stat-last" class="stat-value">–</span></div>
+    <div class="stat"><span class="stat-label">Volume</span><span id="stat-volume" class="stat-value">0</span></div>
+    <div class="stat"><span class="stat-label">Trades</span><span id="stat-trades" class="stat-value">0</span></div>
+  </section>
+
+  <main class="layout">
+    <section class="panel entry" aria-labelledby="entry-title">
+      <h2 id="entry-title">Place a limit order</h2>
+      <form id="order-form">
+        <label class="field">Trader
+          <select id="trader" name="trader"></select>
+        </label>
+        <fieldset class="side-toggle">
+          <legend>Side</legend>
+          <label class="buy"><input type="radio" name="side" value="buy" checked><span>Buy</span></label>
+          <label class="sell"><input type="radio" name="side" value="sell"><span>Sell</span></label>
+        </fieldset>
+        <label class="field">Limit price
+          <input id="price" name="price" type="number" step="0.01" min="0.01" value="100.05" required>
+        </label>
+        <label class="field">Quantity
+          <input id="quantity" name="quantity" type="number" step="1" min="1" max="100000" value="250" required>
+        </label>
+        <button type="submit" class="button primary">Place order</button>
+      </form>
+      <p id="message" class="message" role="status" aria-live="polite"></p>
+      <div class="session-controls">
+        <button id="replay-button" type="button" class="button">Replay sample session</button>
+        <button id="reset-button" type="button" class="button ghost">Reset book</button>
+      </div>
+      <p class="muted small-text">Tip: click any price in the book to copy it into the form.</p>
+    </section>
+
+    <section class="panel book" aria-labelledby="book-title">
+      <h2 id="book-title">Order book</h2>
+      <div class="book-head"><span>Price</span><span>Quantity</span><span>Orders</span></div>
+      <div id="asks" class="book-side"></div>
+      <div id="spread" class="spread-row"></div>
+      <div id="bids" class="book-side"></div>
+    </section>
+
+    <section class="panel trades" aria-labelledby="trades-title">
+      <h2 id="trades-title">Trade tape</h2>
+      <div class="table-wrap tall">
+        <table class="data-table">
+          <thead><tr><th>Trade</th><th class="num">Price</th><th class="num">Qty</th><th>Buy</th><th>Sell</th></tr></thead>
+          <tbody id="trade-rows"></tbody>
+        </table>
+        <p id="trades-empty" class="empty">No trades yet. Cross the spread or replay the sample session.</p>
+      </div>
+    </section>
+
+    <section class="panel orders" aria-labelledby="orders-title">
+      <div class="title-row">
+        <h2 id="orders-title">Orders</h2>
+        <label class="inline-field">Show
+          <select id="status-filter">
+            <option value="all">All</option>
+            <option value="open">Open</option>
+            <option value="partially filled">Partially filled</option>
+            <option value="filled">Filled</option>
+            <option value="cancelled">Cancelled</option>
+          </select>
+        </label>
+      </div>
+      <div class="table-wrap tall">
+        <table class="data-table">
+          <thead><tr><th>ID</th><th>Trader</th><th>Side</th><th class="num">Price</th><th class="num">Qty</th><th class="num">Filled</th><th>Status</th><th></th></tr></thead>
+          <tbody id="order-rows"></tbody>
+        </table>
+        <p id="orders-empty" class="empty">No orders with this status.</p>
+      </div>
+    </section>
+
+    <section class="panel history" aria-labelledby="history-title">
+      <h2 id="history-title">Order lifecycle</h2>
+      <div id="history"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <a href="https://github.com/ssikder2/order-book-matcher-4">Built by Shams Sikder with Claude Code</a>
+  </footer>
+
+  <!-- Plain scripts (not modules) so the page also works when opened straight from disk. Order matters. -->
+  <script src="js/order.js" defer></script>
+  <script src="js/orderBook.js" defer></script>
+  <script src="js/matchingEngine.js" defer></script>
+  <script src="js/sampleData.js" defer></script>
+  <script src="js/render.js" defer></script>
+  <script src="js/main.js" defer></script>
+</body>
+</html>
